@@ -55,6 +55,22 @@ header h1 em{font-style:normal;color:var(--accent)}
 .stage{position:relative;background:var(--stage);border-radius:4px;overflow:hidden;aspect-ratio:16/9;max-height:72vh;width:100%}
 .stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
 .stage canvas:active{cursor:grabbing}
+#gl{position:absolute;top:0;left:0}
+#scr{position:absolute;top:0;left:0;pointer-events:none;cursor:default}
+.half-label{position:absolute;bottom:10px;left:12px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#E7E9EE;text-transform:uppercase;text-shadow:0 1px 2px #000;pointer-events:none}
+.half-label.r{left:calc(50% + 12px)}
+#scr.inset{border:1px solid rgba(231,233,238,.25);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.row.off{opacity:.38;pointer-events:none}
+.seek{position:relative;height:26px;margin:4px 0 2px;cursor:pointer;touch-action:none;outline:none}
+.seek-track{position:absolute;left:0;right:0;top:11px;height:4px;border-radius:3px;background:var(--rule);transition:height .12s,top .12s}
+.seek:hover .seek-track,.seek.drag .seek-track,.seek:focus-visible .seek-track{top:10px;height:6px}
+.seek-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--accent)}
+.seek-marks{position:absolute;inset:0;border-radius:3px;overflow:hidden}.seek-marks i{position:absolute;top:0;bottom:0;background:#FF9F0A;opacity:.85}
+.seek-knob{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.35);transform:scale(.7);transition:transform .12s}
+.seek:hover .seek-knob,.seek.drag .seek-knob,.seek:focus-visible .seek-knob{transform:scale(1)}
+.seek-tip{position:absolute;bottom:24px;transform:translateX(-50%);font-family:var(--mono);font-size:11px;color:#fff;background:rgba(0,0,0,.78);padding:3px 6px;border-radius:4px;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .1s}
+.seek:hover .seek-tip,.seek.drag .seek-tip{opacity:1}
+.mtab{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:15px;line-height:1.5}.mtab td{vertical-align:top;padding:9px 10px 9px 0;border-top:1px solid var(--rule)}.mtab td:first-child{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;width:9.5em}
 .tag{position:absolute;left:12px;top:10px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--stage-muted);text-transform:uppercase;pointer-events:none}
 .tag b{color:var(--stage-ink);font-weight:500}
 .inset{position:absolute;right:12px;bottom:12px;height:46%;min-height:120px;border:1px solid rgba(231,233,238,.25);border-radius:3px;overflow:hidden;background:#000}
@@ -178,7 +194,7 @@ footer{font-size:12px}
 <div class="wrap">
   <header>
     <div>
-      <div class="topbar"><div class="label" data-t="eyebrow"></div><div class="links"><a class="lang" href="./">← Portfolio</a><a class="lang" href="points.html">Part 1: What the Points Keep</a></div></div>
+      <div class="topbar"><div class="label" data-t="eyebrow"></div><div class="links"><a class="lang" href="./">← Portfolio</a><a class="lang" href="points.html">Part 1: What the Points Keep</a><a class="lang" href="https://vimeo.com/1251181385" target="_blank" rel="noopener">Watch the video</a></div></div>
       <h1>Borrowed <em>Bodies</em></h1>
       
       <p class="lede" data-t="lede"></p>
@@ -189,23 +205,25 @@ footer{font-size:12px}
   <section class="main">
     <div class="stagecol">
       <div class="stage" id="stage">
-        <canvas id="gl"></canvas>
+        <canvas id="gl"></canvas><canvas id="scr" aria-hidden="true"></canvas><div class="half-label" id="lblL"></div><div class="half-label r" id="lblR"></div>
         <div class="tag" id="tag"></div>
-        <div class="inset" id="inset"><canvas id="insetCv" width="480" height="270"></canvas><span data-t="original"></span></div>
+        
         <video id="vid" playsinline muted preload="auto" hidden></video>
         <div class="hint" id="hint" data-t="hint"></div>
         <div class="msg" id="msg" hidden></div>
       </div>
+      <div class="seek" id="seek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0"><div class="seek-track"><div class="seek-marks" id="seekMarks"></div><div class="seek-fill" id="seekFill"></div><div class="seek-knob" id="seekKnob"></div></div><div class="seek-tip" id="seekTip"></div></div>
       <div class="choices">
-        <div class="row"><span class="label" data-t="bodyLabel"></span><div class="seg" id="bodies" role="group"></div></div>
-        <div class="row"><span class="label" data-t="viewLabel"></span><div class="seg" id="views" role="group"></div></div>
+        <div class="row"><span class="label" data-t="screenLabel"></span><div class="seg" id="screens" role="group"></div></div>
+        <div class="row" id="bodyRow"><span class="label" data-t="bodyLabel"></span><div class="seg" id="bodies" role="group"></div></div>
+        <div class="row" id="viewRow"><span class="label" data-t="viewLabel"></span><div class="seg" id="views" role="group"></div></div>
       </div>
       <div class="transport">
         <button class="ctl" id="play"></button>
         <button class="ctl" id="restart" data-t="restart"></button>
         <button class="ctl" id="speed">1×</button>
         <button class="ctl" id="sound" aria-pressed="false"></button>
-        <button class="ctl" id="insetBtn" aria-pressed="true" data-t="originalBtn"></button>
+        
         <span class="clock" id="clock">0:00.0</span>
       </div>
       <div class="timeline" id="timeline"><canvas id="tl"></canvas></div>
@@ -218,18 +236,19 @@ footer{font-size:12px}
     </aside>
   </section>
 
-  <section class="fx" aria-label="What this study shows"><h2>What this study shows</h2><p class="lead">A summary of what moved across to the avatar and what did not.</p><p class="caveat"><b>Note</b> I made this with one phone camera and free pose-estimation tools, so the 3D reconstruction and its analysis are only partial. Some limb errors and depth estimates I could not fix.</p><div class="fx-grid"><div class="fx-col "><h3>Carried over</h3><ul><li><b>Timing</b><span>Each pose is played at the time it was recorded, so the timing of the phrase does not change.</span></li><li><b>Travel</b><span>Movement across the floor is rebuilt from the fixed camera.</span></li></ul></div><div class="fx-col no"><h3>Not recorded</h3><ul><li><b>Spine and breath</b><span>There are no joints along the spine or on the chest. The bend between pelvis and chest is estimated.</span></li><li><b>Fingers and toes</b><span>With only two points per hand and foot, they can rotate but not bend.</span></li></ul></div><div class="fx-col lim"><h3>Limits</h3><ul><li><b>Depth</b><span>It is the model’s estimate from one camera. The side view shows where it is least reliable.</span></li><li><b>Hidden limbs</b><span>Some errors remain where an arm or leg is hidden behind the body.</span></li><li><b>Jumps</b><span>They lose their height, because the lowest point of the body is kept on the floor.</span></li></ul></div></div></section>
+  <section class="fx" aria-label="What this study shows"><h2>What this study shows</h2><p class="lead">A summary of what moved across to the avatar and what did not.</p><p class="caveat"><b>Note</b> I made this from one phone video and free pose-estimation tools, so the 3D reconstruction is only partial. Some limb errors and depth estimates I could not fix. Where a limb snapped faster than a body can move, a short moment (about 0.2 seconds) is filled in from the poses before and after. This happened 13 times in the 42 seconds. These limbs turn orange on the avatar and are marked on the timeline as predicted.</p><div class="fx-grid"><div class="fx-col "><h3>Carried over</h3><ul><li><b>Timing</b><span>Each pose is played at the time it was recorded, so the timing of the phrase does not change.</span></li><li><b>Shape</b><span>The positions of the head, arms, legs and feet in each moment.</span></li></ul></div><div class="fx-col no"><h3>Not recorded</h3><ul><li><b>Chest and breath</b><span>There are no points on the chest or along the spine, so the opening of the chest and the lift of the breath do not reach the avatar. The bend between pelvis and chest is estimated.</span></li><li><b>Fingers and toes</b><span>With only two points per hand and foot, they can rotate but not bend.</span></li></ul></div><div class="fx-col lim"><h3>Limits</h3><ul><li><b>Smoothing</b><span>I smoothed the motion to remove jitter. This also softens quick accents and the drop of weight.</span></li><li><b>Body</b><span>The avatar uses my own limb lengths, and its shoulders are kept close to level. This makes the body steadier, but a lift of one shoulder looks smaller.</span></li><li><b>Depth and travel</b><span>Depth is the model’s estimate from one camera, and travel across the floor comes from my position and size in the picture. The side view shows where they are least reliable.</span></li><li><b>Head and jumps</b><span>There are no joints in the neck, so nods and head circles come through only weakly. Jumps lose their height, because the lowest point of the body is kept on the floor.</span></li></ul></div></div></section>
   <section class="lower">
     <div class="dancer">
       <h2>What I noticed as the dancer</h2>
-      <p>When I watched my solo on the avatar, I could follow all the movements, but some things I did on purpose did not show. There is a moment where my breath makes my upper body bounce a little, a short accent. On the avatar the shoulders just move a bit, and I don’t think anyone would see it as an accent.</p>
-      <p>Another part is right after I change direction. I come up slowly with a lot of weight and then speed up. The avatar comes up at the same time, but it already looks light, so the moment I speed up is hard to see.</p>
-      <p>At first I thought of this as the avatar losing things. Later I began to think the system was just reading my movement differently from how I feel it. The heavy and glass bodies move with the same data, so I also wanted to see if a different body shape changes how heavy the movement looks to someone watching.</p>
+      <p>When I watched my solo on the avatar, I could follow all the steps, but some qualities I put in on purpose did not show. At about 10 seconds I sink deeper into my legs to give weight to the lower body, then open my upper body and expand my chest. On the avatar the sit is shallower and the chest does not open.</p>
+      <p>At about 14 seconds my upper body rises with the breath, and as the breath releases, the movement carries on. The avatar rises too, but how the breath lifts it and then lets go is hard to see. At about 24 seconds I bring my arms to my body with a sharp accent, then extend them slightly with the breath. On the avatar the accent and the small reach that follows are hard to see.</p>
+      <p>Part of this comes from the model, which has no points on my chest. Part comes from the smoothing I chose, which dulls accents and weight. The heavy and glass bodies move with the same data, so you can also see whether a different body shape changes how heavy the movement looks.</p>
     </div>
     <div class="essay" id="essay"><h2 data-t="essayTitle"></h2></div>
     <div class="method">
-      <h2>How the avatars are built</h2>
-      <p>I filmed the solo with one fixed phone camera (55 seconds, 30 frames a second). YOLO11 finds me in each frame, and MediaPipe Pose estimates 33 joints in 3D from a crop around my body. Left and right swaps and sudden depth flips are corrected against the previous frame, the motion is smoothed, and each limb keeps one length. Travel across the floor comes from my position and size in the frame, and a planted foot is held in place. Depth is only the model’s guess from one camera.</p>
+      <h2>How the avatar is built</h2>
+      <p>I filmed the solo in a studio with one phone on a stand in front of me (42 seconds, 30 frames a second). MediaPipe Pose estimates 33 joints in 3D, and a second model, YOLO11, checks the arms and legs in 2D. The limbs are corrected only where the two agree.</p>
+      <table class="mtab"><tbody id="methodRows"></tbody></table>
       <p class="fine" data-t="methodFine"></p>
     </div>
   </section>
@@ -245,7 +264,7 @@ footer{font-size:12px}
 (() => {
 "use strict";
 const LANG="en";
-const T = {"eyebrow": "Interactive study · 2026 · Jimin Byun", "lede": "I filmed a short solo on my phone, rebuilt it in 3D, and put it on four avatar bodies that never danced it themselves. You can switch the body and the camera view. The original video stays in the corner so you can compare.", "qLabel": "Question", "question": "When a movement is carried by a different body, does its expression come from the movement, or from the body carrying it?", "original": "Original", "hint": "Drag to orbit · scroll to zoom", "bodyLabel": "Body", "viewLabel": "View", "restart": "Restart", "originalBtn": "Original video", "driveLabel": "Laban action drive, now", "methodTitle": "How the avatars are built", "thStep": "Step", "thHow": "Method", "methodFine": "All four bodies move with the same joint data. The mannequin, heavy and glass bodies use one rigged figure (X Bot, Adobe Mixamo) whose limb segments are resized to the dancer’s own lengths; the particle body is drawn directly from the joints. The data has no spine joints, so the bend between pelvis and chest is estimated.", "essayTitle": "What the body adds", "credit": "Jimin Byun · concept, system and text", "built": "three.js · MediaPipe Pose · YOLO11 · X Bot (Adobe Mixamo)", "play": "Play", "pause": "Pause", "soundOn": "Sound on", "soundOff": "Sound off", "noGL": "This browser could not start 3D graphics.", "noData": "The movement data did not load. Reload the page to try again.", "bodyNoteLabel": "Body", "viewNoteLabel": "Point of view", "kept": "Kept", "changed": "Changed", "method": [["Recording", "A fixed phone camera in the studio, 55 seconds, read on every frame (30 per second)."], ["Pose", "YOLO11 finds the dancer in each frame. The frame is cropped around her and passed to MediaPipe Pose, which estimates 33 joints in 3D, in metres around the hips. Depth is the model’s estimate from one camera, not a measurement."], ["Limb repair", "Single-camera pose models can swap left and right or mirror a limb in depth from one frame to the next. Left–right swaps were found by checking against a second detector (YOLO11) and the previous frame, and reversed (86 frames); sudden depth flips were reversed by comparison with the previous frame (215 cases); a knee bending backwards was turned forward (52 cases). Each limb is then turned within the picture plane toward the detector’s reading while keeping its length and depth."], ["Smoothing", "A five-frame median filter removes single-frame spikes, then zero-phase smoothing over time. Each limb segment keeps one length, its median over the recording."], ["Floor", "Travel across the floor comes from the dancer’s position and apparent size in the frame. The lowest point of the body rests on the floor, so jumps are lost. While a foot is planted it is held in place and the leg bends to reach it (two-bone IK)."], ["Uncertainty", "A limb fades when the pose model reports low confidence, usually when it is hidden behind the body or turned away from the camera."]], "essay": ["The avatar keeps the timing of the phrase, because each pose is played at the time it was recorded. But it cannot show things that were never in the data, like real depth, a spine, or fingers that bend.", "Susan Leigh Foster (2011) writes about kinesthetic empathy, the way a viewer senses another body’s movement in their own body. The heavy and glass bodies use exactly the same motion data and only change the shape of the body. This lets a viewer ask how much of what reads as expression comes from the body’s shape.", "Merce Cunningham’s <i>BIPED</i> (1999), made with Paul Kaiser and Shelley Eshkar, projected motion-captured figures next to live dancers. This study starts from one phone video and uses no markers.", "I also read Masahiro Mori’s uncanny valley (1970) and an fMRI study by Ayse Pinar Saygin and colleagues (2012), which both look at how a figure can feel strange when the way it looks and the way it moves don’t match.", "In my PhD I want to look more closely at where and how these qualities get lost or changed when movement goes through motion capture, avatars and AI."], "bodies": {"mannequin": {"title": "Mannequin", "text": "The movement on a plain figure with no face, costume or skin.", "kept": "Joint positions and their timing.", "changed": "Face, gaze, clothing."}, "heavy": {"title": "Heavy", "text": "The same figure inflated along its surface. The motion data is unchanged.", "kept": "Joint positions and their timing.", "changed": "The body’s apparent mass."}, "glass": {"title": "Glass", "text": "A transparent figure. Limbs that cross in front of the torso stay visible.", "kept": "Joint positions and their timing.", "changed": "Opacity."}, "particles": {"title": "Particles", "text": "Dots drawn around the joints. They spread out behind fast movements and come back together when she stops.", "kept": "Trajectory and speed.", "changed": "The outline of the body."}}, "views": {"audience": {"title": "Audience", "text": "About where the phone was. This is the front view that stage choreography is made for."}, "above": {"title": "Above", "text": "A view from directly above. The floor pattern and the path of travel become visible."}, "side": {"title": "Side", "text": "From the side you see depth, which one camera cannot really measure. This is only the model’s guess, so this view is the least reliable."}, "inside": {"title": "Inside", "text": "From the dancer’s head. The audience side is no longer in front, and the room turns when she turns."}, "free": {"title": "Free", "text": "Drag to orbit around the dancer; scroll or pinch to zoom."}}, "factors": {"W": {"name": "Weight", "lo": "Light", "hi": "Strong"}, "T": {"name": "Time", "lo": "Sustained", "hi": "Sudden"}, "F": {"name": "Flow", "lo": "Free", "hi": "Bound"}, "S": {"name": "Space", "lo": "Indirect", "hi": "Direct"}}, "drives": {"000": ["Float", "Light · Sustained · Indirect"], "001": ["Glide", "Light · Sustained · Direct"], "010": ["Flick", "Light · Sudden · Indirect"], "011": ["Dab", "Light · Sudden · Direct"], "100": ["Wring", "Strong · Sustained · Indirect"], "101": ["Press", "Strong · Sustained · Direct"], "110": ["Slash", "Strong · Sudden · Indirect"], "111": ["Punch", "Strong · Sudden · Direct"]}, "bodiesOnStage": n=>`${n} ${n===1?"body":"bodies"} on stage`};
+const T = {"eyebrow": "Interactive study · 2026 · Jimin Byun", "lede": "I filmed a short solo on my phone, rebuilt it in 3D, and put it on four avatar bodies that never danced it themselves. You can watch the original video, the tracked points, the avatar alone, or the avatar with the original video in the corner.", "screenLabel": "Screen", "screens": {"original": "Original", "points": "Points", "avatar": "Avatar", "side": "Avatar + original"}, "qLabel": "Question", "question": "When my dance moves onto an avatar, which of its qualities come through, and which fade?", "original": "Original", "hint": "Drag to orbit · scroll to zoom", "bodyLabel": "Body", "viewLabel": "View", "restart": "Restart", "originalBtn": "Original video", "driveLabel": "Laban action drive, now", "methodTitle": "How the avatar is built", "thStep": "Step", "thHow": "Method", "methodFine": "All four bodies move with the same joint data. The mannequin, heavy and glass bodies use one rigged figure (X Bot, Adobe Mixamo) whose limb segments are resized to the dancer’s own lengths. The particle body is drawn directly from the joints. The data has no spine joints, so the bend between pelvis and chest is estimated.", "essayTitle": "What the body adds", "credit": "Jimin Byun · concept, system and text", "built": "three.js · MediaPipe Pose · YOLO11 · X Bot (Adobe Mixamo)", "play": "Play", "pause": "Pause", "soundOn": "Sound on", "soundOff": "Sound off", "noGL": "This browser could not start 3D graphics.", "noData": "The movement data did not load. Reload the page to try again.", "bodyNoteLabel": "Body", "viewNoteLabel": "Point of view", "kept": "Kept", "changed": "Changed", "method": [["Recording", "One phone on a stand in front of me in the studio, 42 seconds, read on every frame (30 per second). I was the only person in the frame."], ["Pose", "MediaPipe Pose (heavy model) estimates 33 joints in 3D, in metres around the hips, on every frame. Depth is the model’s estimate from one camera, not a measurement."], ["Limb repair", "A YOLO11 pose model reads the arms and legs in 2D on a crop around me. Where it is confident and shows that MediaPipe mixed up left and right, the limb is swapped back. Each upper arm, forearm, thigh and shin is turned toward its reading in the picture plane, keeping its length and depth, but only when MediaPipe is already close. Sudden depth flips of an elbow, wrist, knee or ankle were turned back by following the path that turns least over time (66 cases)."], ["Smoothing", "A five-frame median filter removes single-frame spikes, then zero-phase smoothing over time (8 Hz). I chose this to remove jitter, and it also softens the quickest accents."], ["Body", "Limb lengths, hip and shoulder width and torso length are set to my own measurements from an earlier recording. The tilt of the shoulders against the spine is reduced to 40 percent, and the head is raised to leave room for a neck."], ["Floor", "The floor is fitted to where my feet stay still. The lowest point of the body rests on it, so jumps are lost. Travel across the floor comes from my position and apparent size in the fixed camera."], ["Prediction", "Where part of an arm turned faster than about 1,800 degrees a second, or part of a leg faster than about 1,350, the jump is treated as a tracking error. The frames around it (about 0.2 seconds) are replaced by a curve drawn from the poses just before and after. This happened 13 times in the 42 seconds. These frames are predicted, not measured, and are shown in orange."], ["Head", "The head is turned by the line between the ears and tilted by the direction from the shoulders to the head. With five points on the head and none in the neck, a nod or a head circle moves these points only a little, and some of that is lost in smoothing."], ["Uncertainty", "A limb fades when the pose model reports low confidence, usually when it is hidden behind the body or turned away from the camera."]], "essay": ["The avatar keeps the timing of the phrase, because each pose is played at the time it was recorded. But it cannot show things that were never in the data, like real depth, a spine, or fingers that bend.", "Susan Leigh Foster (2011) writes about kinesthetic empathy, the way a viewer senses another body’s movement in their own body. The heavy and glass bodies use exactly the same motion data and only change the shape of the body. This lets a viewer ask how much of what reads as expression comes from the body’s shape.", "Merce Cunningham’s <i>BIPED</i> (1999), made with Paul Kaiser and Shelley Eshkar, projected motion-captured figures next to live dancers. This study starts from one phone video and uses no markers.", "I also read Masahiro Mori’s uncanny valley (1970) and an fMRI study by Ayse Pinar Saygin and colleagues (2012), which both look at how a figure can feel strange when the way it looks and the way it moves don’t match.", "In my PhD I want to ask what of a dance remains when it moves into a digital body, and what becomes a new performance."], "bodies": {"mannequin": {"title": "Mannequin", "text": "The movement on a plain figure with no face, costume or skin.", "kept": "Joint positions and their timing.", "changed": "Face, gaze, clothing."}, "heavy": {"title": "Heavy", "text": "The same figure inflated along its surface. The motion data is unchanged.", "kept": "Joint positions and their timing.", "changed": "The body’s apparent mass."}, "glass": {"title": "Glass", "text": "A transparent figure. Limbs that cross in front of the torso stay visible.", "kept": "Joint positions and their timing.", "changed": "Opacity."}, "particles": {"title": "Particles", "text": "Dots drawn around the joints. They spread out behind fast movements and come back together when she stops.", "kept": "Trajectory and speed.", "changed": "The outline of the body."}}, "views": {"audience": {"title": "Audience", "text": "About where the phone was. This is the front view that stage choreography is made for."}, "above": {"title": "Above", "text": "A view from directly above. The floor pattern and the path of travel become visible."}, "side": {"title": "Side", "text": "From the side you see depth, which one camera cannot really measure. This is only the model’s guess, so this view is the least reliable."}, "inside": {"title": "Inside", "text": "From the dancer’s head. The audience side is no longer in front, and the room turns when she turns."}, "free": {"title": "Free", "text": "Drag to orbit around the dancer; scroll or pinch to zoom."}}, "factors": {"W": {"name": "Weight", "lo": "Light", "hi": "Strong"}, "T": {"name": "Time", "lo": "Sustained", "hi": "Sudden"}, "F": {"name": "Flow", "lo": "Free", "hi": "Bound"}, "S": {"name": "Space", "lo": "Indirect", "hi": "Direct"}}, "drives": {"000": ["Float", "Light · Sustained · Indirect"], "001": ["Glide", "Light · Sustained · Direct"], "010": ["Flick", "Light · Sudden · Indirect"], "011": ["Dab", "Light · Sudden · Direct"], "100": ["Wring", "Strong · Sustained · Indirect"], "101": ["Press", "Strong · Sustained · Direct"], "110": ["Slash", "Strong · Sudden · Indirect"], "111": ["Punch", "Strong · Sudden · Direct"]}, "bodiesOnStage": n=>`${n} ${n===1?"body":"bodies"} on stage`};
 const tx = k => (T[k] ?? k);
 document.documentElement.lang = LANG;
 document.querySelectorAll("[data-t]").forEach(el=>{ el.innerHTML = tx(el.dataset.t); });
@@ -434,6 +453,11 @@ const LIMBS=[["LeftArm","LeftForeArm","lsh","lel"],["LeftForeArm","LeftHand","le
   ["LeftUpLeg","LeftLeg","lhip","lkn"],["LeftLeg","LeftFoot","lkn","lan"],["RightUpLeg","RightLeg","rhip","rkn"],["RightLeg","RightFoot","rkn","ran"],
   ["LeftFoot","LeftToeBase","lan","lft"],["RightFoot","RightToeBase","ran","rft"]];
 // which tracked joints a bone depends on, for the uncertainty fade
+// predicted (filled-in) limbs: bit 1 left arm, 2 right arm, 4 left leg, 8 right leg, 16 upper body
+const PRJ={1:["lel","lwr"],2:["rel","rwr"],4:["lkn","lan"],8:["rkn","ran"],16:["lsh","rsh","nose"]}, PRN={1:"left arm",2:"right arm",4:"left leg",8:"right leg",16:"upper body"};
+let PRK={};
+function setPredicted(i0,i1,u){ PRK={}; if(!D||!D.pr) return; const a=D.pr[i0]||0, b=D.pr[i1]||0; for(const bit in PRJ){ const v=((a&bit)?1-u:0)+((b&bit)?u:0); if(v>0) for(const k of PRJ[bit]) PRK[k]=v; } }
+function predictedNames(i){ const m=D&&D.pr?D.pr[i]||0:0; return Object.keys(PRN).filter(b=>m&b).map(b=>PRN[b]); }
 function boneConfKeys(name){ const n=name.replace("mixamorig","");
   const side=n.startsWith("Left")?"l":n.startsWith("Right")?"r":"";
   if(/Hand|Thumb|Index|Middle|Ring|Pinky/.test(n)) return [side+"wr"];
@@ -453,12 +477,12 @@ function humanMaterial(style,part){
     : style==="heavy"
     ? new THREE.MeshStandardMaterial({color:joint?0x2c2826:0x3b3633,roughness:1,metalness:0,skinning:true,transparent:true})
     : new THREE.MeshStandardMaterial({color:joint?0xa9a39a:0xd8d2c8,roughness:.55,metalness:.02,skinning:true,transparent:true});
-  m.userData.boneAlpha={value:new Float32Array(80).fill(1)}; m.userData.inflate={value:0};
+  m.userData.boneAlpha={value:new Float32Array(80).fill(1)}; m.userData.boneTint={value:new Float32Array(80).fill(0)}; m.userData.inflate={value:0};
   m.onBeforeCompile=sh=>{
-    sh.uniforms.boneAlpha=m.userData.boneAlpha; sh.uniforms.inflate=m.userData.inflate;
-    sh.vertexShader="uniform float boneAlpha[80];\nuniform float inflate;\nvarying float vAlpha;\n"+sh.vertexShader
-      .replace("#include <begin_vertex>","vec3 transformed = vec3( position ) + normal * inflate;\nvAlpha = dot(skinWeight, vec4(boneAlpha[int(skinIndex.x)], boneAlpha[int(skinIndex.y)], boneAlpha[int(skinIndex.z)], boneAlpha[int(skinIndex.w)]));");
-    sh.fragmentShader="varying float vAlpha;\n"+sh.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\ngl_FragColor.a *= vAlpha;");
+    sh.uniforms.boneAlpha=m.userData.boneAlpha; sh.uniforms.boneTint=m.userData.boneTint; sh.uniforms.inflate=m.userData.inflate;
+    sh.vertexShader="uniform float boneAlpha[80];\nuniform float boneTint[80];\nuniform float inflate;\nvarying float vAlpha;\nvarying float vTint;\n"+sh.vertexShader
+      .replace("#include <begin_vertex>","vec3 transformed = vec3( position ) + normal * inflate;\nvAlpha = dot(skinWeight, vec4(boneAlpha[int(skinIndex.x)], boneAlpha[int(skinIndex.y)], boneAlpha[int(skinIndex.z)], boneAlpha[int(skinIndex.w)]));\nvTint = dot(skinWeight, vec4(boneTint[int(skinIndex.x)], boneTint[int(skinIndex.y)], boneTint[int(skinIndex.z)], boneTint[int(skinIndex.w)]));");
+    sh.fragmentShader="varying float vAlpha;\nvarying float vTint;\n"+sh.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0,0.56,0.08), clamp(vTint,0.0,1.0)*0.7);\ngl_FragColor.a = max(gl_FragColor.a, vTint*0.6);\ngl_FragColor.a *= vAlpha;");
   };
   return m;
 }
@@ -483,7 +507,7 @@ function makeHuman(legData,limbData){
     chestUp:d("Spine2","Neck"), chestSide:d("RightArm","LeftArm"),
     headUp:d("Head","HeadTop_End"), headSide: (B("LeftEye")&&B("RightEye"))? d("RightEye","LeftEye") : d("RightArm","LeftArm"),
     lhandUp:d("LeftHand","LeftHandMiddle1"), lhandSide:d("LeftHandPinky1","LeftHandIndex1"),
-    rhandUp:d("RightHand","RightHandMiddle1"), rhandSide:d("RightHandIndex1","RightHandPinky1"),
+    rhandUp:d("RightHand","RightHandMiddle1"), rhandSide:d("RightHandPinky1","RightHandIndex1"),
     hipOffset:d(wp("LeftUpLeg").add(wp("RightUpLeg")).multiplyScalar(.5),"Hips")
   };
   const limbRest={}; for(const [b,c] of LIMBS) limbRest[b]=d(b,c).normalize();
@@ -525,12 +549,12 @@ function poseHuman(H,J,C){
   const hipsTarget=hv("ht").copy(H.RV.hipOffset).applyQuaternion(R.Hips).add(hipM);
   const hb=H.B("Hips"); hb.position.copy(hb.parent.worldToLocal(hipsTarget.clone()));
   // uncertainty: fade the skin around bones whose joints the model was unsure of
-  if(C){ const mats=H.mats[H.style]; for(let i=0;i<H.boneList.length&&i<80;i++){ let c=1; for(const k of H.boneKeys[i]) c=Math.min(c,C[k]??1); const a=fade(c); for(const m of mats) m.userData.boneAlpha.value[i]=a; } }
+  if(C){ const mats=H.mats[H.style]; for(let i=0;i<H.boneList.length&&i<80;i++){ let c=1; for(const k of H.boneKeys[i]) c=Math.min(c,C[k]??1); const a=fade(c); let pt=0; for(const k of H.boneKeys[i]) pt=Math.max(pt,PRK[k]||0); for(const m of mats){ m.userData.boneAlpha.value[i]=a; m.userData.boneTint.value[i]=pt; } } }
 }
 function setHumanStyle(H,st){ if(H.style===st) return; H.style=st; H.meshes.forEach((m,i)=>{ m.material=H.mats[st][i]; m.castShadow=st!=="glass"; }); }
 function setFrameFloat(ft,dt,live){
   if(AV.length<K) return;
-  const n=D.t.length; const i0=Math.max(0,Math.min(n-1,Math.floor(ft))), i1=Math.min(n-1,i0+1), u=Math.min(1,Math.max(0,ft-i0));
+  const n=D.t.length; const i0=Math.max(0,Math.min(n-1,Math.floor(ft))), i1=Math.min(n-1,i0+1), u=Math.min(1,Math.max(0,ft-i0)); setPredicted(i0,i1,u);
   for(let s=0;s<K;s++){ const A=AV[s], a=D.f[i0][s], b=D.f[i1][s]||a;
     const vis=!!a; if(vis!==A.vis){ A.vis=vis; } if(!vis){ continue; }
     const J=A.J, rx=a[0]+(b[0]-a[0])*u, ry=a[1]+(b[1]-a[1])*u, rz=a[2]+(b[2]-a[2])*u;
@@ -546,7 +570,7 @@ function setFrameFloat(ft,dt,live){
 
 /* ---------------- views ---------------- */
 let view="audience", camAnim=null;
-const VIEWS={ audience:{p:[0,1.3,5.4],t:[0,.9,0]}, above:{p:[0,6.2,.4],t:[0,0,0]}, side:{p:[7.4,1.3,0],t:[0,.9,0]} };
+const VIEWS={ audience:{p:[0,1.15,3.7],t:[0,.85,0]}, above:{p:[0,4.4,.3],t:[0,0,0]}, side:{p:[3.9,1.15,0],t:[0,.85,0]} };
 function goView(v,instant){
   view=v; controls.enabled=v!=="inside";
   if(v==="inside"||v==="free"){ camAnim=null; return; }
@@ -596,25 +620,43 @@ function frameFloat(t){ const a=D.t; let lo=0,hi=a.length-1; while(lo<hi){ const
 function setPlaying(on){ playing=on; $("play").textContent=on?T.pause:T.play; if(hasVideo){ if(on) vid.play().catch(()=>{}); else vid.pause(); } }
 $("play").addEventListener("click",()=>setPlaying(!playing));
 $("restart").addEventListener("click",()=>{ if(hasVideo) vid.currentTime=OFF; clock=0; AV.forEach(a=>a.part.userData.prev={}); setPlaying(true); });
+/* ---------------- seek bar (like a video player) ---------------- */
+const seekEl=$("seek");
+function seekTo(t){ if(!D) return; t=Math.max(0,Math.min(dur(),t)); if(hasVideo) vid.currentTime=t+OFF; else clock=t; AV.forEach(a=>a.part.userData.prev={}); }
+const seekU=cx=>{ const r=seekEl.getBoundingClientRect(); return Math.min(1,Math.max(0,(cx-r.left)/r.width)); };
+function seekTip(cx){ if(!D) return; const u=seekU(cx), r=seekEl.getBoundingClientRect(), tip=$("seekTip"); tip.textContent=fmt(u*dur()); tip.style.left=Math.min(r.width-28,Math.max(28,u*r.width))+"px"; }
+let seekDrag=false;
+seekEl.addEventListener("pointerdown",e=>{ seekDrag=true; seekEl.classList.add("drag"); seekEl.setPointerCapture(e.pointerId); seekTo(seekU(e.clientX)*dur()); seekTip(e.clientX); });
+seekEl.addEventListener("pointermove",e=>{ seekTip(e.clientX); if(seekDrag) seekTo(seekU(e.clientX)*dur()); });
+const seekEnd=()=>{ seekDrag=false; seekEl.classList.remove("drag"); };
+seekEl.addEventListener("pointerup",seekEnd); seekEl.addEventListener("pointercancel",seekEnd);
+function drawSeekMarks(){ if(!D||!D.pr) return; const n=D.t.length; let h="", k=0;
+  while(k<n){ if(D.pr[k]){ let e=k; while(e+1<n&&D.pr[e+1]) e++; h+=`<i style="left:${(k/(n-1)*100).toFixed(2)}%;width:${Math.max(.4,(e-k+1)/(n-1)*100).toFixed(2)}%"></i>`; k=e+1; } else k++; }
+  $("seekMarks").innerHTML=h; }
+// keyboard: left/right one second, comma/period one frame, space play/pause
+document.addEventListener("keydown",e=>{ if(!D||e.target.closest("input,textarea,select")) return; const t=now();
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){ seekTo(t+(e.key==="ArrowRight"?1:-1)); e.preventDefault(); }
+  else if(e.key===","||e.key==="."){ if(playing) setPlaying(false); seekTo(t+(e.key==="."?1:-1)/30); e.preventDefault(); }
+  else if(e.key===" "&&!e.target.closest("button")){ setPlaying(!playing); e.preventDefault(); } });
 $("speed").addEventListener("click",()=>{ rate= rate===1?.5: rate===.5?.25:1; vid.playbackRate=rate; $("speed").textContent=rate+"×"; });
 $("sound").textContent=T.soundOff;
 $("sound").addEventListener("click",()=>{ soundOn=!soundOn; vid.muted=!soundOn; $("sound").setAttribute("aria-pressed",soundOn); $("sound").textContent=soundOn?T.soundOn:T.soundOff; });
-$("insetBtn").addEventListener("click",()=>{ const on=$("inset").hidden; $("inset").hidden=!on; $("insetBtn").setAttribute("aria-pressed",on?"true":"false"); });
 vid.addEventListener("ended",()=>{ if(playing){ vid.currentTime=OFF; vid.play().catch(()=>{}); } });
 vid.addEventListener("timeupdate",()=>{ if(hasVideo && vid.currentTime<OFF-.05) vid.currentTime=OFF; });
 
 /* ---------------- timeline ---------------- */
-function sizeTimeline(){ const dpr=Math.min(2,window.devicePixelRatio||1), w=$("timeline").clientWidth; tl.width=w*dpr; tl.height=110*dpr; tl.style.height="110px"; tctx.setTransform(dpr,0,0,dpr,0,0); }
+function sizeTimeline(){ const dpr=Math.min(2,window.devicePixelRatio||1), w=$("timeline").clientWidth; tl.width=w*dpr; tl.height=128*dpr; tl.style.height="128px"; tctx.setTransform(dpr,0,0,dpr,0,0); }
 function drawTimeline(fi){
-  const w=tl.clientWidth, h=110, cs=getComputedStyle(document.documentElement), g=k=>cs.getPropertyValue(k).trim();
+  const w=tl.clientWidth, h=128, cs=getComputedStyle(document.documentElement), g=k=>cs.getPropertyValue(k).trim();
   tctx.fillStyle=g("--surface"); tctx.fillRect(0,0,w,h); if(!D) return;
-  const n=D.t.length, padL=74, padR=10, rh=(h-12)/4, X=k=>padL+k/(n-1)*(w-padL-padR);
+  const n=D.t.length, padL=74, padR=10, rh=(110-12)/4, X=k=>padL+k/(n-1)*(w-padL-padR);
   tctx.font=`11px ${LANG==="ko"?'"IBM Plex Sans KR",':''}"IBM Plex Mono",monospace`; tctx.textBaseline="middle";
   FACT.forEach((F,r)=>{ const y0=6+r*rh, y1=y0+rh-4; tctx.fillStyle=g("--muted"); tctx.fillText(T.factors[F.k].name.toUpperCase(),10,y0+(rh-4)/2);
     tctx.strokeStyle=g("--rule"); tctx.lineWidth=1; tctx.beginPath(); tctx.moveTo(padL,y1+.5); tctx.lineTo(w-padR,y1+.5); tctx.stroke();
     const a=FE[F.k]; if(!a.length) return; const path=()=>{ tctx.beginPath(); for(let k=0;k<n;k+=2){ const y=y1-a[k]*(rh-8); k?tctx.lineTo(X(k),y):tctx.moveTo(X(k),y);} };
     path(); tctx.lineTo(X(n-1),y1); tctx.lineTo(padL,y1); tctx.closePath(); tctx.globalAlpha=.16; tctx.fillStyle=g("--accent"); tctx.fill(); tctx.globalAlpha=1;
     path(); tctx.strokeStyle=g("--accent"); tctx.lineWidth=1.3; tctx.stroke(); });
+  if(D.pr){ const y=114; tctx.fillStyle=g("--muted"); tctx.fillText("PREDICTED",10,y+4); tctx.fillStyle="#FF8F14"; for(let k=0;k<n;k++){ if(D.pr[k]) tctx.fillRect(X(k)-.5,y,Math.max(1.5,(w-padL-padR)/(n-1)+.5),8); } }
   const x=X(Math.min(n-1,fi)); tctx.strokeStyle=g("--ink"); tctx.lineWidth=1.5; tctx.beginPath(); tctx.moveTo(x,2); tctx.lineTo(x,h-3); tctx.stroke();
 }
 let drag=false; const tlEl=$("timeline");
@@ -623,7 +665,44 @@ tlEl.addEventListener("pointerdown",e=>{ drag=true; tlEl.setPointerCapture(e.poi
 tlEl.addEventListener("pointermove",e=>{ if(drag) scrub(e.clientX); }); tlEl.addEventListener("pointerup",()=>drag=false); tlEl.addEventListener("pointercancel",()=>drag=false);
 
 /* ---------------- resize & loop ---------------- */
-function resize(){ const w=stage.clientWidth, h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); sizeTimeline(); }
+let screen="side";
+const scr=$("scr"), sctx=scr.getContext("2d");
+function resize(){ const W=stage.clientWidth, h=stage.clientHeight, inset=screen==="side";
+  renderer.setSize(W,h,false); glc.style.width=W+"px"; glc.style.height=h+"px"; glc.style.left="0px";
+  camera.aspect=W/h; camera.updateProjectionMatrix();
+  // with the avatar, the original sits small in the lower right corner and follows the dancer
+  const ih=inset?Math.max(120,Math.round(h*.46)):h, iw=inset?Math.round(ih*.78):W, m=inset?12:0;
+  const dpr=Math.min(2,window.devicePixelRatio||1); scr.width=Math.round(iw*dpr); scr.height=Math.round(ih*dpr);
+  scr.style.width=iw+"px"; scr.style.height=ih+"px"; scr.style.left=(W-iw-m)+"px"; scr.style.top=(h-ih-m)+"px"; scr.classList.toggle("inset",inset);
+  const L=$("lblL"); L.style.left=inset?(W-iw-m+8)+"px":"12px"; L.style.bottom=inset?(m+ih-20)+"px":"10px";
+  sizeTimeline(); }
+const SKEL=[["lsh","rsh"],["lsh","lel"],["lel","lwr"],["rsh","rel"],["rel","rwr"],["lsh","lhip"],["rsh","rhip"],["lhip","rhip"],["lhip","lkn"],["lkn","lan"],["rhip","rkn"],["rkn","ran"],["lan","lhe"],["lan","lft"],["lhe","lft"],["ran","rhe"],["ran","rft"],["rhe","rft"],["lwr","lin"],["rwr","rin"]];
+function drawScreen(i){
+  const show=screen!=="avatar"; scr.hidden=!show; glc.style.visibility=(screen==="original"||screen==="points")?"hidden":"visible";
+  $("lblL").textContent=screen==="side"?T.screens.original:""; $("lblR").textContent="";
+  if(!show) return; const cw=scr.width, ch=scr.height; sctx.fillStyle="#000"; sctx.fillRect(0,0,cw,ch);
+  if(!hasVideo||vid.readyState<2) return; const vw=vid.videoWidth, vh=vid.videoHeight;
+  let sx=0,sy=0,sw=vw,sh=vh,dx,dy,dw,dh;
+  if(screen==="side"){ // follow the dancer: full height, crop width to the panel's shape
+    sh=vh; sw=Math.min(vw,vh*cw/ch); const cx=(D&&D.bx?D.bx[Math.min(D.bx.length-1,i)]:.5)*vw; sx=Math.max(0,Math.min(vw-sw,cx-sw/2));
+    const k=Math.min(cw/sw,ch/sh); dw=sw*k; dh=sh*k; dx=(cw-dw)/2; dy=(ch-dh)/2;
+  } else { const k=Math.min(cw/vw,ch/vh); dw=vw*k; dh=vh*k; dx=(cw-dw)/2; dy=(ch-dh)/2; }
+  sctx.drawImage(vid,sx,sy,sw,sh,dx,dy,dw,dh);
+  if(screen==="points"&&D&&D.px&&D.px[i]){ const P=D.px[i], C=D.c&&D.c[i]&&D.c[i][0], k=dw/sw, dpr=cw/scr.clientWidth;
+    const xy=nm=>{ const q=P[JI[nm]]; return [dx+(q[0]*vw-sx)*k, dy+(q[1]*vh-sy)*k]; };
+    const conf=nm=>C?C[JI[nm]]:1;
+    sctx.lineCap="round"; sctx.lineWidth=2.4*dpr;
+    for(const [a,b] of SKEL){ if(JI[a]===undefined||JI[b]===undefined) continue; const A=xy(a),B=xy(b);
+      sctx.globalAlpha=.35+.65*Math.min(conf(a),conf(b)); sctx.strokeStyle=(a[0]==="l"&&b[0]==="l")?"#FF9F0A":(a[0]==="r"&&b[0]==="r")?"#64D2FF":"#F5F5F7";
+      sctx.beginPath(); sctx.moveTo(A[0],A[1]); sctx.lineTo(B[0],B[1]); sctx.stroke(); }
+    sctx.fillStyle="#fff"; for(const nm in JI){ const A=xy(nm); sctx.globalAlpha=.4+.6*conf(nm); sctx.beginPath(); sctx.arc(A[0],A[1],2.6*dpr,0,7); sctx.fill(); }
+    sctx.globalAlpha=1; }
+}
+const SCREENS=["original","points","avatar","side"];
+$("screens").innerHTML=SCREENS.map((v,i)=>`<button data-s="${v}" aria-pressed="${v===screen}"><span class="n">${i+1}</span><span class="t">${T.screens[v]}</span></button>`).join("");
+function setScreen(v){ screen=v; $("screens").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.s===v?"true":"false"));
+  const vidOnly=v==="original"||v==="points"; $("bodyRow").classList.toggle("off",vidOnly); $("viewRow").classList.toggle("off",vidOnly); $("hint").hidden=vidOnly; $("tag").style.left="12px"; $("hint").style.left="12px"; resize(); }
+$("screens").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) setScreen(b.dataset.s); });
 window.addEventListener("resize",resize);
 let last=0, lastT=-1;
 const fmt=s=>{ s=Math.max(0,s||0); const m=Math.floor(s/60); return `${m}:${(s-m*60).toFixed(1).padStart(4,"0")}`; };
@@ -634,18 +713,20 @@ function tick(ts){
     setFrameFloat(fi, live?mdt:0, live || bodyMode!=="particles");
     const i=Math.round(fi); updateReadout(i); drawTimeline(fi);
     const vis=AV.filter(a=>a.vis).length;
-    $("tag").innerHTML=`<b>${T.bodies[bodyMode].title}</b> · ${T.views[view].title} · ${T.bodiesOnStage(vis)}`;
-    $("clock").textContent=`${fmt(t)} / ${fmt(dur())}`; }
+    $("tag").innerHTML=(screen==="original"||screen==="points")?`<b>${T.screens[screen]}</b>`:`<b>${T.bodies[bodyMode].title}</b> · ${T.views[view].title} · ${T.bodiesOnStage(vis)}`+(predictedNames(i).length?` · <b style="color:#FF9F0A">predicted: ${predictedNames(i).join(", ")}</b>`:"");
+    $("clock").textContent=`${fmt(t)} / ${fmt(dur())}`;
+    const su=dur()?Math.min(1,t/dur()):0; $("seekFill").style.width=(su*100)+"%"; $("seekKnob").style.left=(su*100)+"%"; seekEl.setAttribute("aria-valuenow",t.toFixed(1)); seekEl.setAttribute("aria-valuemax",dur().toFixed(1));
+    if(!seekEl.dataset.marks){ seekEl.dataset.marks=1; drawSeekMarks(); } }
   if(camAnim){ const u=Math.min(1,(ts-camAnim.t0)/camAnim.dur), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
     camera.position.lerpVectors(camAnim.from.p,camAnim.to.p,e); controls.target.lerpVectors(camAnim.from.t,camAnim.to.t,e); if(u>=1) camAnim=null; }
-  if(hasVideo && !$("inset").hidden && vid.readyState>=2){ const ic=$("insetCv"); ic.getContext("2d").drawImage(vid,0,0,ic.width,ic.height); }
+  drawScreen(Math.round(D?frameFloat(now()):0));
   if(view==="inside") insideCam(); else controls.update();
   renderer.render(scene,camera); requestAnimationFrame(tick);
 }
 
 /* ---------------- boot ---------------- */
-resize(); goView("audience",true); setPlaying(playing);
-fetch("../avatar.json").then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{
+setScreen(screen); goView("audience",true); setPlaying(playing);
+fetch("bodies-avatar.json").then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{
   D=d; K=d.slots; OFF=d.offset||0; d.joints.forEach((mp,k)=>{ for(const nm in MP) if(MP[nm]===mp) JI[nm]=k; });
   computeEffort();
   const go=()=>buildAvatars();
@@ -661,9 +742,9 @@ fetch("../avatar.json").then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=
       new THREE.GLTFLoader().parse(buf,"",g=>{ HUMAN_GLTF=g; go(); },()=>go());
     }).catch(()=>go());
   } else go();
-  vid.src="https://cdn.jsdelivr.net/gh/Jimin-Byun/jimin-byun.github.io@03750d49525e3b5418685be343977161f990807d/solo.mp4"; vid.muted=true;
-  vid.addEventListener("loadeddata",()=>{ const ic=$("insetCv"); ic.height=360; ic.width=Math.round(360*vid.videoWidth/vid.videoHeight); hasVideo=true; vid.playbackRate=rate; vid.currentTime=OFF+(reduceMotion?dur()*.42:0); if(!reduceMotion&&playing) vid.play().catch(()=>{}); },{once:true});
-  vid.addEventListener("error",()=>{ hasVideo=false; $("inset").hidden=true; },{once:true});
+  vid.src="bodies-video.mp4"; vid.muted=true;
+  vid.addEventListener("loadeddata",()=>{ hasVideo=true; vid.playbackRate=rate; vid.currentTime=OFF+(reduceMotion?dur()*.42:0); if(!reduceMotion&&playing) vid.play().catch(()=>{}); },{once:true});
+  vid.addEventListener("error",()=>{ hasVideo=false; },{once:true});
   if(reduceMotion) clock=dur()*.42;
 }).catch(()=>showMsg(tx("noData")));
 requestAnimationFrame(tick);
@@ -737,7 +818,7 @@ body{background:var(--paper)}
 .note{border-top:0!important;padding-top:4px!important}
 th,td{border-bottom-color:var(--rule)!important}
 .source{border-top:0!important;padding:20px;border-radius:var(--r-lg);box-shadow:var(--press)}
-.lower>.method{grid-column:1/-1}
+.lower>.method,.lower>.essay{grid-column:1/-1}
 .lower .dancer p,.lower .method p{font-size:16.5px;line-height:1.65;margin-top:12px;max-width:none}
 .lower .method p.fine{font-size:14px;color:var(--muted)}
 /* dancer notes and essay side by side, method below */
