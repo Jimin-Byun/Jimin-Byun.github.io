@@ -256,7 +256,7 @@ footer{font-size:12px}
       <div class="label">Phrase source</div>
       <p id="sourceText"></p>
     </div>
-    <div class="actions">
+    <div class="actions" hidden style="display:none">
       <label class="btn" for="fVideo">Load video</label>
       <input type="file" id="fVideo" accept="video/*">
       <label class="btn" for="fPose">Load pose data</label>
@@ -267,7 +267,7 @@ footer{font-size:12px}
     </div>
   </section>
 
-  <footer><span>Jimin Byun · choreography, system and text</span><span id="built">Built with MediaPipe Pose and Canvas 2D</span></footer>
+  <footer><span>Jimin Byun · choreography, design and text · code written with AI assistance</span><span id="built">Built with MediaPipe Pose and Canvas 2D</span></footer>
 </div>
 
 <video id="vid" playsinline muted preload="auto" crossorigin="anonymous" hidden></video>
@@ -772,9 +772,9 @@ function showMsg(t){ $("msg").textContent=t; $("msg").hidden=false; }
 function hideMsg(){ $("msg").hidden=true; }
 function updateSource(){
   let s;
-  if(S.mode==="demo") s="Showing a synthetic demo figure with five contrasting sections (sustained, sudden, free, bound, direct). Load a video and its pose data to replace it.";
+  if(S.mode==="demo") s="The recorded duet did not load, so a simple demo figure is shown instead. Reload the page to try again.";
   else if(S.mode==="live") s="Live camera. Step back until your whole body is in frame. Residue keeps drawing until you stop the camera.";
-  else s=`Recorded performance${S.videoName?` · video: ${S.videoName}`:""}${S.poseName?` · pose: ${S.poseName}`:""} · ${S.frames.t.length} frames, ${duration().toFixed(1)} s${S.maxPeople>1?`, up to ${S.maxPeople} dancers`:""}.`;
+  else s=`A recorded duet, ${duration().toFixed(1)} seconds long (${S.frames.t.length} frames).`;
   $("sourceText").textContent=s; $("savePose").setAttribute("aria-disabled",S.saveable?"false":"true");
 }
 document.querySelectorAll(".lens").forEach(b=>b.addEventListener("click",()=>{
