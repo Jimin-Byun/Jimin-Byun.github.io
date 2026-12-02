@@ -313,7 +313,8 @@ const LENSES = {
     keeps:"Position, frame by frame.", loses:"Breath, gaze, muscular tension, intention."},
   quality:{title:"Quality", text:()=>"Laban’s Effort is about how a movement is done, not where it goes. Here I only approximate each factor from changes in position. The trail follows the head, wrists and ankles. It gets wider when they move fast, redder when the movement is sudden, and breaks up when the flow is bound.",
     keeps:"Changes of speed and suddenness.", loses:"The felt reason behind a change in dynamics."},
-  residue:{title:"Residue", text:()=>`This view hides the ${S.maxPeople>1?"bodies":"body"} and only draws the paths of the head, wrists and ankles. The drawing keeps growing while the phrase plays. The paths are measured from ${S.maxPeople>1?"each dancer’s":"the dancer’s"} pelvis, so the drawing stays inside the kinesphere, which Laban described as the space a body can reach without travelling. Because of this, the camera’s zooms and pans barely change the drawing.`,
+  residue:{title:"Residue", text:()=>`This view hides the ${S.maxPeople>1?"bodies":"body"} and only draws the paths of the head, wrists and ankles. The drawing keeps growing while the phrase plays. The paths are measured from ${S.maxPeople>1?"each dancer’s":"the dancer’s"} pelvis, so the drawing stays inside the kinesphere, which Laban described as the space a body can reach without travelling. Because of this, the camera’s zooms and pans barely change the drawing.`+
+      (S.poseName==="duet.json"?" In this duet the two drawings take different shapes, since each dancer reaches differently, and one of them breaks off during the lift (15.4 to 21.9 s), where the hidden dancer drops out of the data.":""),
     keeps:"The shape of each dancer’s reach.", loses:"Travel across the stage."}
 };
 
