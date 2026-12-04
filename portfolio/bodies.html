@@ -662,15 +662,31 @@ function resize(){ const W=stage.clientWidth, h=stage.clientHeight, inset=screen
   const L=$("lblL"); L.style.left=inset?(W-iw-m+8)+"px":"12px"; L.style.bottom=inset?(m+ih-20)+"px":"10px";
   sizeTimeline(); }
 const SKEL=[["lsh","rsh"],["lsh","lel"],["lel","lwr"],["rsh","rel"],["rel","rwr"],["lsh","lhip"],["rsh","rhip"],["lhip","rhip"],["lhip","lkn"],["lkn","lan"],["rhip","rkn"],["rkn","ran"],["lan","lhe"],["lan","lft"],["lhe","lft"],["ran","rhe"],["ran","rft"],["rhe","rft"],["lwr","lin"],["rwr","rin"]];
+// crop for the small original panel: body box from the tracked points, steadied over time
+let CROP=null;
+function buildCrop(){ const n=D.px.length, X=new Float32Array(n), Y=new Float32Array(n), S=new Float32Array(n), Wd=new Float32Array(n);
+  const ok=(i,nm)=>JI[nm]!==undefined&&(!D.c||!D.c[i]||D.c[i][0][JI[nm]]>.3);
+  for(let i=0;i<n;i++){ const P=D.px[i]; let x0=1,x1=0,y0=1,y1=0;
+    for(const nm in JI){ if(!ok(i,nm)) continue; const q=P[JI[nm]]; x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); y0=Math.min(y0,q[1]); y1=Math.max(y1,q[1]); }
+    const tor=["lsh","rsh","lhip","rhip"].filter(nm=>JI[nm]!==undefined).map(nm=>P[JI[nm]]);
+    const tx=tor.reduce((a,q)=>a+q[0],0)/tor.length;
+    const bh=Math.max(.05,y1-y0); X[i]=tx; Y[i]=(y0-.2*bh+y1)/2; S[i]=bh*1.42+.03; Wd[i]=(x1-x0)*1.35+.02; }
+  const avg=(A,r)=>{ const o=new Float32Array(n); for(let i=0;i<n;i++){ let s=0,c=0; for(let k=Math.max(0,i-r);k<=Math.min(n-1,i+r);k++){ s+=A[k]; c++; } o[i]=s/c; } return o; };
+  const runMax=A=>{ const o=new Float32Array(n); for(let i=0;i<n;i++){ let m=0; for(let k=Math.max(0,i-30);k<=Math.min(n-1,i+30);k++) m=Math.max(m,A[k]); o[i]=m; } return o; };
+  CROP={x:avg(X,8),y:avg(Y,10),s:avg(runMax(S),20),w:avg(runMax(Wd),20)}; }
+function insetCrop(i,vw,vh,asp){ if(!CROP&&D&&D.px) buildCrop(); if(!CROP) return {x:0,y:0,w:vw,h:vh};
+  i=Math.max(0,Math.min(CROP.x.length-1,i)); let h=Math.max(CROP.s[i]*vh, CROP.w[i]*vw/asp), w=h*asp;   // tall enough for the body, wide enough for the arms
+  if(w>vw){ w=vw; h=w/asp; } if(h>vh){ h=vh; w=h*asp; }
+  const x=Math.max(0,Math.min(vw-w,CROP.x[i]*vw-w/2)), y=Math.max(0,Math.min(vh-h,CROP.y[i]*vh-h/2));
+  return {x,y,w,h}; }
 function drawScreen(i){
   const show=screen!=="avatar"; scr.hidden=!show; glc.style.visibility=(screen==="original"||screen==="points")?"hidden":"visible";
   $("lblL").textContent=screen==="side"?T.screens.original:""; $("lblR").textContent="";
   if(!show) return; const cw=scr.width, ch=scr.height; sctx.fillStyle="#000"; sctx.fillRect(0,0,cw,ch);
   if(!hasVideo||vid.readyState<2) return; const vw=vid.videoWidth, vh=vid.videoHeight;
   let sx=0,sy=0,sw=vw,sh=vh,dx,dy,dw,dh;
-  if(screen==="side"){ // follow the dancer: full height, crop width to the panel's shape
-    sh=vh; sw=Math.min(vw,vh*cw/ch); const cx=(D&&D.bx?D.bx[Math.min(D.bx.length-1,i)]:.5)*vw; sx=Math.max(0,Math.min(vw-sw,cx-sw/2));
-    const k=Math.min(cw/sw,ch/sh); dw=sw*k; dh=sh*k; dx=(cw-dw)/2; dy=(ch-dh)/2;
+  if(screen==="side"){ // a close crop around the dancer, centred on the torso so the body sits in the middle of the panel
+    const c=insetCrop(i,vw,vh,cw/ch); sw=c.w; sh=c.h; sx=c.x; sy=c.y; dw=cw; dh=ch; dx=0; dy=0;
   } else { const k=Math.min(cw/vw,ch/vh); dw=vw*k; dh=vh*k; dx=(cw-dw)/2; dy=(ch-dh)/2; }
   sctx.drawImage(vid,sx,sy,sw,sh,dx,dy,dw,dh);
   if(screen==="points"&&D&&D.px&&D.px[i]){ const P=D.px[i], C=D.c&&D.c[i]&&D.c[i][0], k=dw/sw, dpr=cw/scr.clientWidth;
