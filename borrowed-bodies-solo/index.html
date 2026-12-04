@@ -238,14 +238,14 @@ footer{font-size:12px}
   <section class="lower">
     <div class="dancer">
       <h2>What I noticed as the dancer</h2>
-      <p>When I watched my solo on the avatar, I could follow all the steps, but some qualities I put in on purpose did not show. At about 10 seconds I sink deeper into my legs to give weight to the lower body, then open my upper body and expand my chest. On the avatar the sit is shallower and the chest does not open.</p>
+      <p>When I watched my solo on the avatar, I could follow all the steps, but some qualities I put in on purpose did not show. At about 10 seconds I sink deeper into my legs to give weight to the lower body, then open my upper body and expand my chest. The avatar sits just as deep, but the weight I send down into my legs shows less. The chest of the avatar does not open.</p>
       <p>At about 14 seconds my upper body rises with the breath, and as the breath releases, the movement carries on. The avatar rises too, but how the breath lifts it and then lets go is hard to see. At about 24 seconds I bring my arms to my body with a sharp accent, then extend them slightly with the breath. On the avatar the accent and the small reach that follows are hard to see.</p>
       <p>Part of this comes from the model, which has no points on my chest. Part comes from the smoothing I chose, which dulls accents and weight. The heavy and glass bodies move with the same data, so you can also see whether a different body shape changes how heavy the movement looks.</p>
     </div>
     <div class="essay" id="essay"><h2 data-t="essayTitle"></h2></div>
     <div class="method">
       <h2>How the avatar is built</h2>
-      <p>I filmed the solo in a studio with one phone on a stand in front of me (42 seconds, 30 frames a second). MediaPipe Pose estimates 33 joints in 3D, and a second model, YOLO11, checks the arms and legs in 2D. The limbs are corrected only where the two agree.</p>
+      <p>I filmed the solo in a studio with one phone on a stand in front of me (42 seconds, 30 frames a second). MediaPipe Pose estimates 33 joints in 3D, and a second model, YOLO11, reads the arms and legs in 2D. Where the two models are close, I turn each limb toward the reading of YOLO11. Where the two models differ greatly, I keep the pose from MediaPipe. Where MediaPipe confuses left and right, I swap the limb back.</p>
       <table class="mtab"><tbody id="methodRows"></tbody></table>
       <p class="fine" data-t="methodFine"></p>
     </div>
