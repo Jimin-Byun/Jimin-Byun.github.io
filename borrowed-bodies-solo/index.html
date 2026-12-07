@@ -827,4 +827,81 @@ th,td{border-bottom-color:var(--rule)!important}
 .lower>div{max-width:none!important;min-width:0}
 @media (max-width:1000px){.lower{grid-template-columns:minmax(0,1fr)!important}}
 </style>
+<style id="type2">
+/* Readability pass: darker text, larger sizes, one column grid for every section below the stage */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap");
+:root{--ink:#0F1218;--muted:#3E4553;--soft:#2A303B;--body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#F1F3F6;--muted:#B4BAC6;--soft:#D6DAE2}}
+:root[data-theme="dark"]{--ink:#F1F3F6;--muted:#B4BAC6;--soft:#D6DAE2}
+body{font-family:var(--body);font-size:18px;line-height:1.7;color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{gap:56px}
+.label{font-size:12.5px;color:var(--muted);letter-spacing:.09em}
+.lang{font-size:13px}
+.lede{font-size:19.5px;line-height:1.6;max-width:56ch;color:var(--soft)}
+.question p{font-size:clamp(21px,2.2vw,27px);line-height:1.32}
+
+/* controls under the stage */
+.lens .t,.seg .t{font-size:17px}
+.lens .n,.seg .n{font-size:12px}
+.row>.label{font-size:12.5px}
+.ctl,.btn,.clock{font-size:14px}
+.tag,.hint{font-size:12px}
+
+/* side panel */
+.panel{padding:24px!important;gap:20px}
+.drive .combo{font-size:14px;color:var(--muted)}
+.meter .f{font-size:16.5px}
+.meter .v{font-size:13.5px;color:var(--soft)}
+.poles{font-size:12.5px;color:var(--muted)}
+.note h3{font-size:22px}
+.note p{font-size:16.5px!important;line-height:1.65;color:var(--soft)}
+.kl{font-size:16px!important;gap:6px 14px}
+.kl dt{font-size:12px;color:var(--muted)}
+
+/* section headings */
+.fx h2,.lower h2{font-size:clamp(26px,2.8vw,32px)!important;line-height:1.15;letter-spacing:-.015em}
+
+/* summary */
+.fx{gap:22px}
+.fx .lead{font-size:19px;color:var(--soft);max-width:none}
+.caveat{font-size:16.5px!important;line-height:1.7;color:var(--soft)!important;max-width:none!important;padding:18px 24px!important}
+.caveat b{font-size:12.5px}
+.fx-grid{gap:24px}
+.fx-col{padding:28px 28px 30px!important;gap:16px}
+.fx-col h3{font-size:20px!important}
+.fx-col ul{gap:18px}
+.fx-col li{font-size:17px!important;line-height:1.65}
+.fx-col li b{font-family:var(--display);font-size:17.5px;margin-bottom:4px}
+.fx-col li span{color:var(--soft)!important}
+
+/* every text section: heading left, text right, same width as the stage */
+.lower{grid-template-columns:minmax(0,1fr)!important;max-width:none!important;gap:32px!important;margin:0!important}
+.lower>div{display:grid!important;grid-template-columns:minmax(0,15rem) minmax(0,1fr);column-gap:clamp(28px,4vw,64px);row-gap:0;padding:clamp(24px,3.2vw,44px)!important;align-items:start;max-width:none!important}
+.lower>div>h2{grid-column:1;grid-row:1/span 30;margin:0!important;position:sticky;top:24px}
+.lower>div>*:not(h2){grid-column:2;max-width:70ch}
+.lower>div>p,.essay p,#essay p,.lower .dancer p,.lower .method p{font-size:18px!important;line-height:1.75!important;margin:0 0 18px!important;max-width:70ch;color:var(--ink)}
+.lower>div>p:last-child,.essay p:last-child{margin-bottom:0!important}
+.lower .tablewrap,.lower .mtab{max-width:none!important}
+table{font-size:16.5px!important;line-height:1.6}
+th{font-size:12.5px!important;color:var(--muted)!important;padding:12px 18px 12px 0!important}
+td{padding:14px 18px 14px 0!important;color:var(--ink)}
+td:first-child{font-size:17px}
+td .pole{display:block;font-size:13px!important;color:var(--muted)}
+.mtab{font-size:16.5px!important;margin:10px 0 18px!important}
+.mtab td{padding:14px 18px 14px 0!important}
+.mtab td:first-child{font-size:12.5px!important;color:var(--muted);width:10em;padding-top:17px!important}
+.fine,.lower .method p.fine,.lower>div>p.fine{font-size:16px!important;line-height:1.7!important;color:var(--soft)!important;max-width:70ch;margin-top:22px!important}
+
+/* source box and footer */
+.source{padding:24px 28px!important}
+.source p{font-size:17px!important;color:var(--soft)}
+footer{font-size:13px;color:var(--muted)}
+
+@media (max-width:900px){
+  .lower>div{grid-template-columns:minmax(0,1fr)}
+  .lower>div>h2{grid-row:auto;position:static;margin-bottom:16px!important}
+  .lower>div>*:not(h2){grid-column:1}
+}
+@media (max-width:640px){body{font-size:17px}.lede{font-size:18px}.fx-col li,.lower>div>p,.essay p,#essay p{font-size:17px!important}}
+</style>
 </body></html>
