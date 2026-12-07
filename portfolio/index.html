@@ -301,4 +301,50 @@ th,td{border-bottom-color:var(--rule)!important}
 /* thesis summary spans the full card width */
 .thesis p.t,.thesis>p{max-width:none!important}
 </style>
+<style id="type2">
+/* Shared type scale with the two study pages: larger sizes, darker secondary text */
+:root{--ink:#0F1218;--muted:#3E4553;--soft:#2A303B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#F1F3F6;--muted:#B4BAC6;--soft:#D6DAE2}}
+:root[data-theme="dark"]{--ink:#F1F3F6;--muted:#B4BAC6;--soft:#D6DAE2}
+body{font-size:18px;line-height:1.7;-webkit-font-smoothing:antialiased}
+.label{font-size:12.5px}
+.top b{font-size:16px}
+.top a{font-size:15px}
+.head h2{font-size:clamp(26px,2.8vw,32px)}
+.head p{font-size:18px;color:var(--soft)}
+.role{font-size:13px}
+.tag{font-size:clamp(19px,1.9vw,22px)}
+.chips li{font-size:15px;color:var(--soft)}
+.ri-grid b{font-size:13px}
+.film .cta{font-size:15.5px}
+.film .yr{font-size:13px}
+.wtxt h3{font-size:clamp(24px,2.6vw,30px)}
+.wtxt h3 small{font-size:16px;color:var(--soft)}
+.meta li{font-size:14px;color:var(--soft)}
+.theme{font-size:18.5px}
+.moves li{font-size:17px;line-height:1.6}
+.moves span{font-size:12.5px}
+.old{font-size:15px;color:var(--soft)}
+.mv{font-size:17px;color:var(--soft)}
+.mv span{font-size:12.5px}
+.thesis h3{font-size:clamp(22px,2.5vw,28px)}
+.thesis .m{font-size:16px;color:var(--soft)}
+.stat span{font-size:15px;color:var(--soft)}
+.study .n{font-size:13px}
+.study h3{font-size:24px}
+.study .q{font-size:17.5px}
+.study .d{font-size:17px;color:var(--soft)}
+.study .tags li{font-size:12.5px;color:var(--soft)}
+.study .go{font-size:16px}
+.fcol h3{font-size:20px}
+.fcol ul{font-size:17px;line-height:1.65;gap:8px}
+.dbody p{font-size:17px;color:var(--soft)}
+table{font-size:16.5px}
+th{font-size:12.5px}
+td small{font-size:12.5px}
+.cap{font-size:13.5px}
+.vlink{font-size:14px}
+footer{font-size:13px}
+@media (max-width:640px){body{font-size:17px}}
+</style>
 </body></html>
