@@ -303,9 +303,9 @@ th,td{border-bottom-color:var(--rule)!important}
 .thesis p.t,.thesis>p{max-width:none!important}
 </style>
 <style id="portrait">
-.hero{grid-template-columns:auto minmax(0,1fr);column-gap:clamp(28px,4vw,52px);align-items:center}
-.hero>.portrait{grid-column:1;grid-row:1/span 4;width:clamp(170px,19vw,250px);height:auto;aspect-ratio:4/5;object-fit:cover;align-self:center;border-radius:16px;display:block;box-shadow:8px 8px 18px rgba(163,170,186,.45),-8px -8px 18px rgba(255,255,255,.8)}
-.hero>*:not(.portrait){grid-column:2}
-@media (max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}.hero>.portrait{grid-row:auto;width:132px}.hero>*:not(.portrait){grid-column:1}}
+.hero{grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(28px,4vw,56px);align-items:center}
+.hero>.portrait{grid-column:2;grid-row:1/span 4;width:clamp(220px,27vw,330px);height:auto;aspect-ratio:4/5;object-fit:cover;align-self:center;border-radius:18px;display:block;box-shadow:8px 8px 18px rgba(163,170,186,.45),-8px -8px 18px rgba(255,255,255,.8)}
+.hero>*:not(.portrait){grid-column:1}
+@media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero>.portrait{grid-column:1;grid-row:auto;width:min(100%,300px)}.hero>*:not(.portrait){grid-column:1}}
 </style>
 </body></html>
