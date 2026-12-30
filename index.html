@@ -148,9 +148,10 @@ try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }cat
 </head><body><nav class="top" aria-label="Sections"><div class="in"><b>Jimin Byun</b><ul><li><a href="#research">Research</a></li><li><a href="#choreography">Choreography</a></li><li><a href="#thesis">Thesis</a></li><li><a href="#studies">Studies</a></li></ul></div></nav>
 <div class="wrap">
 <header class="hero">
+  <img class="portrait" src="jimin-byun-photo.jpg" alt="Jimin Byun" width="590" height="738">
   <div class="role">Contemporary dancer · choreographer · researcher</div>
   <h1>Jimin Byun</h1>
-  <p class="tag">My work looks at what happens to a dancer’s movement when it passes through motion capture, avatars, and AI.</p>
+  <p class="tag">My work looks at what happens to a dancer’s movement when it passes through motion capture and avatars.</p>
   <ul class="chips"><li>MA Cultural Contents, Korea University, 2026</li><li>BA Dance, Pusan National University, 2024</li></ul>
 </header>
 
@@ -300,5 +301,11 @@ th,td{border-bottom-color:var(--rule)!important}
 .source{border-top:0!important;padding:20px;border-radius:var(--r-lg);box-shadow:var(--press)}
 /* thesis summary spans the full card width */
 .thesis p.t,.thesis>p{max-width:none!important}
+</style>
+<style id="portrait">
+.hero{grid-template-columns:auto minmax(0,1fr);column-gap:clamp(28px,4vw,52px);align-items:center}
+.hero>.portrait{grid-column:1;grid-row:1/span 4;width:clamp(170px,19vw,250px);height:auto;aspect-ratio:4/5;object-fit:cover;align-self:center;border-radius:16px;display:block;box-shadow:8px 8px 18px rgba(163,170,186,.45),-8px -8px 18px rgba(255,255,255,.8)}
+.hero>*:not(.portrait){grid-column:2}
+@media (max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}.hero>.portrait{grid-row:auto;width:132px}.hero>*:not(.portrait){grid-column:1}}
 </style>
 </body></html>
