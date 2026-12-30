@@ -306,6 +306,6 @@ th,td{border-bottom-color:var(--rule)!important}
 .hero{grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(28px,4vw,56px);align-items:center}
 .hero>.portrait{grid-column:2;grid-row:1/span 4;width:clamp(220px,27vw,330px);height:auto;aspect-ratio:4/5;object-fit:cover;align-self:center;border-radius:18px;display:block;box-shadow:8px 8px 18px rgba(163,170,186,.45),-8px -8px 18px rgba(255,255,255,.8)}
 .hero>*:not(.portrait){grid-column:1}
-@media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero>.portrait{grid-column:1;grid-row:auto;width:min(100%,300px)}.hero>*:not(.portrait){grid-column:1}}
+@media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero>.portrait{grid-column:1;grid-row:auto;width:100%;aspect-ratio:4/3;object-position:50% 42%}.hero>*:not(.portrait){grid-column:1}}
 </style>
 </body></html>
